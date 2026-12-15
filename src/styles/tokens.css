@@ -1,0 +1,25 @@
+:root {
+  color-scheme: dark;
+  --bg-body: #020612;
+  --bg-stage: #030b1d;
+  --glass-bg: rgba(7, 19, 42, 0.58);
+  --glass-bg-strong: rgba(8, 22, 48, 0.84);
+  --glass-bg-hover: rgba(20, 46, 92, 0.72);
+  --glass-border: rgba(154, 210, 255, 0.24);
+  --glass-border-strong: rgba(176, 224, 255, 0.45);
+  --text-primary: #f4f9ff;
+  --text-secondary: rgba(212, 232, 255, 0.76);
+  --accent-ice: #8ad4ff;
+  --accent-gold: #ffd98a;
+  --accent-glow: rgba(122, 206, 255, 0.28);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --font-ui: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-script: "Dancing Script", "Segoe Script", "Brush Script MT", cursive;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}

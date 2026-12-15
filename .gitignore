@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+.agents/
+repomix-output.xml
+*.mp4
+NOEL DÀNH CHO PC.html
+noel_dienthoai.html
+Wham! - Last Christmas.mp3
