@@ -22,6 +22,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
   onWeatherChange,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const bgCanvasRef = useRef<HTMLCanvasElement>(null);
   const tintRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<NoelEngine | null>(null);
   const dragRef = useRef<{ active: boolean; x: number; y: number }>({
@@ -34,12 +35,14 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    const bgCanvas = bgCanvasRef.current;
     const tintEl = tintRef.current;
-    if (!canvas || !tintEl) return;
+    if (!canvas || !bgCanvas || !tintEl) return;
 
     try {
       const engine = new NoelEngine({
         canvas,
+        bgCanvas,
         tintEl,
         initialConfig: config,
         seed,
@@ -118,6 +121,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
       onPointerCancel={handlePointerUp}
       aria-label="Sân khấu cây thông Noel 3D"
     >
+      <canvas id="bg" ref={bgCanvasRef} className="stage__bg" aria-hidden="true" />
       <div id="tint" ref={tintRef} className="stage__tint" aria-hidden="true" />
       <canvas id="gl" ref={canvasRef} className="stage__canvas" />
       <div

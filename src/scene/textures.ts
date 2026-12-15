@@ -444,16 +444,20 @@ export function createRainbowTexture(): THREE.CanvasTexture {
  */
 export function drawMidnightNoelBackdrop(
   canvas: HTMLCanvasElement,
-  texture: THREE.CanvasTexture,
   w: number,
-  h: number
+  h: number,
+  dpr = 1
 ): void {
-  const cw = Math.max(2, Math.min(1920, w));
-  const ch = Math.max(2, Math.min(1200, h));
-  canvas.width = cw;
-  canvas.height = ch;
+  const cw = Math.max(2, Math.floor(w));
+  const ch = Math.max(2, Math.floor(h));
+  const scale = Math.min(Math.max(1, dpr), 2);
+  canvas.width = Math.max(2, Math.floor(cw * scale));
+  canvas.height = Math.max(2, Math.floor(ch * scale));
   const g = canvas.getContext("2d")!;
+  g.setTransform(scale, 0, 0, scale, 0, 0);
+  g.clearRect(0, 0, cw, ch);
   const r = createRng(2512);
+  const isPortrait = ch > cw;
 
   // 1. Deep Midnight Blue-Black to Luminous Arctic Horizon gradient
   const sky = g.createLinearGradient(0, 0, 0, ch);
@@ -495,10 +499,10 @@ export function drawMidnightNoelBackdrop(
     g.fillRect(nx - nr, ny - nr, nr * 2, nr * 2);
   }
 
-  // 4. Giant Glowing Crescent Moon (upper-left sky like user's reference image)
-  const moonX = cw * (cw > ch ? 0.27 : 0.28);
-  const moonY = ch * (cw > ch ? 0.19 : 0.16);
-  const moonR = Math.min(cw, ch) * (cw > ch ? 0.135 : 0.115);
+  // 4. Giant Glowing Crescent Moon (upper-left sky, perfectly circular on both desktop & mobile)
+  const moonX = cw * (isPortrait ? 0.27 : 0.27);
+  const moonY = ch * (isPortrait ? 0.16 : 0.19);
+  const moonR = Math.min(cw, ch) * (isPortrait ? 0.135 : 0.135);
 
   // Outer atmospheric moon aura
   const moonAura = g.createRadialGradient(moonX, moonY, moonR * 0.3, moonX, moonY, moonR * 2.8);
@@ -694,43 +698,52 @@ export function drawMidnightNoelBackdrop(
   drawSnowHill(ch * 0.83, ch * 0.88, ch * 0.81, "#6ea8d8", "#1d4272");
   drawSnowHill(ch * 0.88, ch * 0.84, ch * 0.91, "#4e86be", "#0e2446");
 
-  // Soft dark vignette at outer bottom edges to keep foreground controls legible
-  const vig = g.createRadialGradient(cw * 0.5, ch * 0.5, Math.min(cw, ch) * 0.38, cw * 0.5, ch * 0.5, Math.max(cw, ch) * 0.72);
+  // Soft dark vignette at outer bottom edges to keep foreground depth crisp
+  const vig = g.createRadialGradient(
+    cw * 0.5,
+    ch * 0.5,
+    Math.min(cw, ch) * 0.38,
+    cw * 0.5,
+    ch * 0.5,
+    Math.max(cw, ch) * 0.72
+  );
   vig.addColorStop(0, "rgba(0,0,0,0)");
   vig.addColorStop(1, "rgba(1,5,16,0.45)");
   g.fillStyle = vig;
   g.fillRect(0, 0, cw, ch);
-
-  texture.needsUpdate = true;
 }
 
 export function drawNightBackdrop(
   canvas: HTMLCanvasElement,
-  texture: THREE.CanvasTexture,
   w: number,
-  h: number
+  h: number,
+  dpr = 1
 ): void {
-  canvas.width = Math.max(2, w);
-  canvas.height = Math.max(2, h);
+  const cw = Math.max(2, Math.floor(w));
+  const ch = Math.max(2, Math.floor(h));
+  const scale = Math.min(Math.max(1, dpr), 2);
+  canvas.width = Math.max(2, Math.floor(cw * scale));
+  canvas.height = Math.max(2, Math.floor(ch * scale));
   const g = canvas.getContext("2d")!;
+  g.setTransform(scale, 0, 0, scale, 0, 0);
+  g.clearRect(0, 0, cw, ch);
   const r = createRng(11);
-  const sky = g.createLinearGradient(0, 0, 0, h);
+  const sky = g.createLinearGradient(0, 0, 0, ch);
   sky.addColorStop(0, "#02020a");
   sky.addColorStop(0.55, "#07061a");
   sky.addColorStop(0.85, "#110a22");
   sky.addColorStop(1, "#1b0f29");
   g.fillStyle = sky;
-  g.fillRect(0, 0, w, h);
+  g.fillRect(0, 0, cw, ch);
 
-  const count = Math.floor((w * h) / 7000);
+  const count = Math.floor((cw * ch) / 7000);
   for (let i = 0; i < count; i++) {
     g.fillStyle = `rgba(255,240,255,${0.15 + r() * 0.5})`;
-    g.fillRect(r() * w, r() * h * 0.6, 1.3, 1.3);
+    g.fillRect(r() * cw, r() * ch * 0.6, 1.3, 1.3);
   }
-  const hg = g.createRadialGradient(w * 0.5, h * 0.92, 0, w * 0.5, h * 0.92, Math.max(w, h) * 0.5);
+  const hg = g.createRadialGradient(cw * 0.5, ch * 0.92, 0, cw * 0.5, ch * 0.92, Math.max(cw, ch) * 0.5);
   hg.addColorStop(0, "rgba(140,60,110,.2)");
   hg.addColorStop(1, "rgba(140,60,110,0)");
   g.fillStyle = hg;
-  g.fillRect(0, 0, w, h);
-  texture.needsUpdate = true;
+  g.fillRect(0, 0, cw, ch);
 }

@@ -39,6 +39,7 @@ body,
   cursor: grabbing;
 }
 
+.stage__bg,
 .stage__tint,
 .stage__canvas,
 .stage__veil {
@@ -49,6 +50,7 @@ body,
   pointer-events: none;
 }
 
+.stage__bg,
 .stage__canvas {
   display: block;
 }

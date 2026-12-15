@@ -19,14 +19,13 @@ import {
   createGlowTexture,
   drawMidnightNoelBackdrop,
   drawNightBackdrop,
-  mkCanvas,
-  toColorTexture,
 } from "./textures";
 import { createTreeAndDecor } from "./tree";
 import { CN, createWeatherSystem, RN, SN } from "./weather";
 
 export interface NoelEngineOptions {
   canvas: HTMLCanvasElement;
+  bgCanvas: HTMLCanvasElement;
   tintEl: HTMLDivElement;
   initialConfig: SceneConfig;
   seed?: number;
@@ -44,6 +43,7 @@ export class NoelEngine {
   private readonly world: THREE.Group;
   private readonly tintEl: HTMLDivElement;
   private readonly canvas: HTMLCanvasElement;
+  private readonly bgCanvas: HTMLCanvasElement;
 
   private readonly mats: ReturnType<typeof createMaterialFactory>;
   private readonly lightsRig: ReturnType<typeof createLightingRig>;
@@ -53,9 +53,6 @@ export class NoelEngine {
   private readonly characters: ReturnType<typeof createCharacters>;
   private readonly weather: ReturnType<typeof createWeatherSystem>;
   private readonly fog: THREE.FogExp2;
-
-  private readonly skyCanvas: HTMLCanvasElement;
-  private readonly skyTex: THREE.CanvasTexture;
 
   private config: SceneConfig;
   private t = 0;
@@ -79,6 +76,7 @@ export class NoelEngine {
 
   constructor(opts: NoelEngineOptions) {
     this.canvas = opts.canvas;
+    this.bgCanvas = opts.bgCanvas;
     this.tintEl = opts.tintEl;
     this.config = { ...opts.initialConfig };
     this.onWeatherChange = opts.onWeatherChange;
@@ -110,11 +108,6 @@ export class NoelEngine {
     this.world = new THREE.Group();
     this.scene.add(this.world);
 
-    this.skyCanvas = mkCanvas(2, 2);
-    this.skyTex = toColorTexture(this.skyCanvas);
-    this.skyTex.minFilter = THREE.LinearFilter;
-    this.skyTex.generateMipmaps = false;
-
     this.mats = createMaterialFactory(this.renderer);
     this.lightsRig = createLightingRig(this.scene);
     this.ground = createGround(this.world, this.mats, rng);
@@ -141,6 +134,7 @@ export class NoelEngine {
     this.frame = this.frame.bind(this);
 
     window.addEventListener("resize", this.handleResize);
+    window.addEventListener("orientationchange", this.handleResize);
     document.addEventListener("visibilitychange", this.handleVisibility);
     this.canvas.addEventListener("webglcontextlost", this.handleContextLost, false);
     this.canvas.addEventListener("webglcontextrestored", this.handleContextRestored, false);
@@ -175,14 +169,16 @@ export class NoelEngine {
   }
 
   private redrawSky(w: number, h: number): void {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.scene.background = null;
     if (this.config.backdropMode === "midnight") {
-      drawMidnightNoelBackdrop(this.skyCanvas, this.skyTex, w, h);
-      this.scene.background = this.skyTex;
+      this.bgCanvas.style.display = "block";
+      drawMidnightNoelBackdrop(this.bgCanvas, w, h, dpr);
     } else if (this.config.backdropMode === "starry") {
-      drawNightBackdrop(this.skyCanvas, this.skyTex, w, h);
-      this.scene.background = this.skyTex;
+      this.bgCanvas.style.display = "block";
+      drawNightBackdrop(this.bgCanvas, w, h, dpr);
     } else {
-      this.scene.background = null;
+      this.bgCanvas.style.display = "none";
     }
   }
 
@@ -457,6 +453,7 @@ export class NoelEngine {
     if (this.rafId !== null) cancelAnimationFrame(this.rafId);
 
     window.removeEventListener("resize", this.handleResize);
+    window.removeEventListener("orientationchange", this.handleResize);
     document.removeEventListener("visibilitychange", this.handleVisibility);
     this.canvas.removeEventListener("webglcontextlost", this.handleContextLost);
     this.canvas.removeEventListener("webglcontextrestored", this.handleContextRestored);
@@ -472,7 +469,6 @@ export class NoelEngine {
       }
     });
 
-    this.skyTex.dispose();
     this.mats.disposeEnv();
     this.renderer.dispose();
   }
